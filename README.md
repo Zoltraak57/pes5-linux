@@ -10,6 +10,14 @@ This port was created using the [XboxXBE-Recomp](https://github.com/TGP482/XboxX
 > [!NOTE]
 > This project does not include any game assets. You must provide the files from your own legally acquired Xbox release of the game (title ID `0x4B4E0030`).
 
+## Screenshots
+
+| Title screen | Team select |
+| --- | --- |
+| ![Title screen](docs/screenshots/title.png) | ![Team select](docs/screenshots/select-team.png) |
+| **Match** | **In-game settings panel** |
+| ![Match gameplay](docs/screenshots/match.png) | ![Settings panel](docs/screenshots/settings.png) |
+
 ## Installation
 
 ### AppImage
