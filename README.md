@@ -1,136 +1,58 @@
-# PES5 for Linux
+# PES5 - Xbox Recomp
 
-Pro Evolution Soccer 5 (the original Xbox release, title ID `0x4B4E0030`)
-statically recompiled and running natively on Linux x86-64. The game's x86 code
-is translated ahead of time to native x86-64 C++, and the Xbox kernel,
-Direct3D 8, DirectSound and XDK layer are implemented by the SDK in `sdk/`. The
-renderer uses Vulkan through SDL3, with no emulator.
+An unofficial native Linux (x86-64) port of the original Xbox version of **Pro Evolution Soccer 5**, with higher internal resolution, configurable camera and aspect ratio, and an in-game settings panel.
 
-This repository does not contain the game. You must supply your own copy of
-the Xbox disc image (`.iso`) and `default.xbe` from that image. Game files,
-`generated/`, `out/` and packages in `dist/` are ignored by git and must not be
-uploaded.
+This port was created using the [XboxXBE-Recomp](https://github.com/TGP482/XboxXBE-Recomp) SDK. Its Android base is the [PES5-Android](https://github.com/datfooldive/PES5-Android) port.
 
-## Requirements
+> [!IMPORTANT]
+> This port targets Linux x86-64 only and needs a Vulkan-capable GPU. AppImage and `.deb` builds made on CachyOS require glibc 2.43 and libstdc++ 13 or newer at run time.
 
-On CachyOS/Arch:
+> [!NOTE]
+> This project does not include any game assets. You must provide the files from your own legally acquired Xbox release of the game (title ID `0x4B4E0030`).
 
-```bash
-sudo pacman -S --needed base-devel clang lld cmake ninja git sdl3 glslang tomlplusplus \
-  vulkan-headers vulkan-icd-loader vulkan-validation-layers shaderc \
-  libx11 libxext libxrandr libxcursor libxi libxss libxkbcommon wayland \
-  wayland-protocols libpipewire libpulse alsa-lib
-```
+## Installation
 
-A working Vulkan driver (Mesa or the vendor driver) is required at run time.
-For the file picker used by the packages, install `zenity` or `kdialog`.
-Building the packages also needs `appimagetool-bin` (provides `appimagetool`)
-and `dpkg` (provides `dpkg-deb`).
+### AppImage
+1. Make the AppImage executable and run it.
+2. Point it at your disc image with `--iso /path/to/game.iso`, or put the `.iso` beside the AppImage, in `~/Downloads`, or in `~/Documents` and let the launcher find it.
+3. The first launch remembers the chosen image and starts the game. Press <kbd>F1</kbd> or **Back + Start** on a controller to open the settings.
 
-## Game files
+### Debian / Ubuntu
+1. Install the package with `sudo apt install ./pes5_1.0.0_amd64.deb` (or `sudo dpkg -i`).
+2. Run `pes5 --iso /path/to/game.iso`, or copy the ISO to `~/Downloads` and run `pes5`.
+3. Press <kbd>F1</kbd> or **Back + Start** to open the settings.
 
-Put your own files in `assets/` in the repository root:
+### From source
+1. Put your `default.xbe` and disc image in `assets/`:
 
-```bash
-mkdir -p assets
-cp /path/to/default.xbe assets/default.xbe
-ln -s "/path/to/Pro Evolution Soccer 5.iso" "assets/Pro Evolution Soccer 5.iso"
-```
+   ```bash
+   mkdir -p assets
+   cp /path/to/default.xbe assets/default.xbe
+   ln -s "/path/to/Pro Evolution Soccer 5.iso" "assets/Pro Evolution Soccer 5.iso"
+   ```
+2. Run `./build.sh`. The first build recompiles `default.xbe` into native code and can take 15 to 60 minutes.
+3. Run `./out/build/pes5` from the repository.
 
-`default.xbe` is needed for the first build because the recompiler generates
-`generated/game/` from it. The disc image is needed to run the game; it can be
-copied instead of symlinked. Only the Xbox release matching
-`config/game.toml` (title ID `0x4B4E0030`) is supported; another release is
-reported and will not match the recompiled code.
+## Features
 
-## Build
-
-```bash
-./build.sh
-```
-
-The first run recompiles `default.xbe` into `generated/game/` and can take 15 to
-60 minutes. Later runs reuse that output and only rebuild the Linux executable
-with Ninja. The executable is written to `out/build/pes5`.
-
-Run it from the repository:
-
-```bash
-./out/build/pes5
-```
-
-The source build looks for `assets/` beside the executable or in its parent
-folders (up to six levels), so running from `out/build/` finds the repository's
-`assets/`. Settings, saves, logs and the shader cache are written beside the
-executable, in `out/build/`.
-
-## Packages
-
-The AppImage and `.deb` packages contain only the executable, its private
-libraries, the desktop entry and documentation. They do not contain the game
-ISO or any game files.
-
-```bash
-./packaging/build-packages.sh
-```
-
-This writes:
-
-- `dist/PES5-<version>-x86_64.AppImage` - portable single file
-- `dist/pes5_<version>_amd64.deb` - Debian/Ubuntu package
-
-Both formats use the same launcher (`packaging/launcher.sh`). It looks for the
-PES5 ISO in this order:
-
-1. `--iso PATH` (or a direct `path.iso` argument); the choice is remembered.
-2. `PES5_ISO=/path/to/game.iso` (not remembered).
-3. The previously used image, stored in `~/.config/pes5/iso`.
-4. Beside an AppImage (`assets/`, `ISO/`, `iso/`), in the current folder and
-   its `assets/`, `ISO/`, `iso/` subfolders.
-5. `~/.local/share/pes5/assets/`.
-6. `~/Downloads`, `~/Documents`, `~/Desktop`, `~/ISO`, `~/Games`, and
-   removable media under `/run/media/$USER` and `/media/$USER`.
-7. A file picker (`zenity` or `kdialog`), or a terminal prompt.
-
-When several images are found, names containing PES, Pro Evolution, Winning
-Eleven or WE5/WE9 are preferred; if the choice remains ambiguous, the picker
-opens. `--help` lists the launcher options.
-
-```bash
-./dist/PES5-1.0.0-x86_64.AppImage
-./dist/PES5-1.0.0-x86_64.AppImage --iso "/path/to/game.iso"
-sudo apt install ./dist/pes5_1.0.0_amd64.deb
-pes5 --iso "/path/to/game.iso"
-```
-
-The AppImage mount and `/usr/lib/pes5` are read-only, so the launcher copies
-the executable into a writable user folder and runs it from there:
-
-- `~/.local/share/pes5/pes5`
-- `~/.local/share/pes5/assets/game.iso` (link to the selected image)
-- `~/.local/share/pes5/settings.toml`
-- `~/.local/share/pes5/hdd/` (game saves)
-- `~/.local/share/pes5/logs/`
-- `~/.config/pes5/iso` (selected image)
-
-`$XDG_DATA_HOME/pes5` and `$XDG_CONFIG_HOME/pes5` are used when those variables
-are set. The `.deb` installs `pes5` to `/usr/bin/pes5`, the game to
-`/usr/lib/pes5/pes5`, and a desktop entry with an `application/x-cd-image`
-association. See [`packaging/README.md`](packaging/README.md) for packaging
-details and uninstall notes.
-
-The packages are built against the host toolchain. The current CachyOS build
-requires glibc 2.43 and libstdc++ 13 or newer at run time.
+- **Native Linux build** - The original Xbox x86 code is statically recompiled to x86-64 and runs natively with a Vulkan renderer through SDL3. No emulator is involved.
+- **Render resolution** - Internal resolution scaling from 20% to 200%.
+- **Anti-aliasing** - SMAA and MSAA 2x or 4x.
+- **Anisotropic filtering** - Game default, 2x, 4x, 8x and 16x.
+- **HDR** - Output HDR when the display supports it.
+- **Performance options** - Frame rate (Auto or 30 FPS), V-Sync, frame skip and shadow quality.
+- **Display options** - Aspect ratio (Original, 16:9, Stretch, Fill), match camera height and distance, and an FPS counter.
+- **In-game settings panel** - Dear ImGui panel with Graphics, Performance, Display and Controls tabs, plus a Defaults button.
+- **Controls** - Rebindable keyboard and controller, stick dead zones and right stick sensitivity. Assigning a used input swaps the two actions.
+- **Saves** - In-game saving works normally; saves and settings stay in the game's data folder.
+- **Packages** - Builds an AppImage and `.deb` without bundling the ISO. The launcher finds the player's own disc image or asks for it.
 
 ## Controls
-
-F1 or **Back + Start** on a controller opens and closes the Settings panel.
-While the panel is open the game receives no input.
 
 Default keyboard layout:
 
 | Action | Keys |
-|---|---|
+| --- | --- |
 | Move (D-pad) | Arrow keys |
 | Start / Back | Enter / Esc |
 | A / B / X / Y | Space / K / U / I |
@@ -140,37 +62,67 @@ Default keyboard layout:
 | Right stick | Numpad 4 / 6 (left/right), Numpad 2 / 8 (down/up) |
 | L3 / R3 | Left Shift / Right Shift |
 
-Controllers use SDL3's standard gamepad mapping (Xbox layout): D-pad, Start,
-Back, L3, R3, A, B, X, Y, Black (RB), White (LB), LT, RT and both sticks. All
-keyboard and controller bindings can be changed in the Settings panel.
+Controllers use SDL3's standard gamepad mapping (Xbox layout). F1 or **Back + Start** opens and closes the settings panel; while it is open the game receives no input. All bindings can be changed in the Controls tab.
 
-## Settings panel
+## Requirements
 
-The panel is drawn with Dear ImGui over the running game. Changes apply
-immediately and are saved to `settings.toml` as they are made. **Defaults**
-restores all values; **Back** closes the panel.
+- **Linux**: x86-64, with a Vulkan driver (Mesa or the vendor driver)
+- **For building and running from source** (CachyOS/Arch):
 
-- **Graphics**: render resolution (20-200%, default 100%), anti-aliasing (Off,
-  SMAA, MSAA 2x, MSAA 4x), anisotropic filtering (game default, 2x, 4x, 8x,
-  16x), HDR when supported by the display.
-- **Performance**: frame rate (Auto or 30 FPS), V-Sync, frame skip, shadow
-  quality (Off, Low, Medium, High).
-- **Display**: aspect ratio (Original, 16:9, Stretch, Fill), camera height
-  (50-200%, default 100%), camera distance (70-150%, default 100%), FPS
-  counter.
-- **Controls**: left and right stick dead zones (0-40%, default 0%), right
-  stick sensitivity (50-300%, default 100%), and keyboard/controller
-  rebinding. Assigning an input that is already used swaps the two actions.
+  ```bash
+  sudo pacman -S --needed base-devel clang lld cmake ninja git sdl3 glslang tomlplusplus \
+    vulkan-headers vulkan-icd-loader vulkan-validation-layers shaderc \
+    libx11 libxext libxrandr libxcursor libxi libxss libxkbcommon wayland \
+    wayland-protocols libpipewire libpulse alsa-lib
+  ```
 
-## Tests
+- **For packaging**: `appimagetool-bin` (provides `appimagetool`) and `dpkg` (provides `dpkg-deb`)
+- **For the file picker**: `zenity` or `kdialog`
 
-The automated controls tests need no game files, display or controller:
+## Building
+
+Place `default.xbe` in `assets/` (and the disc image there too), then:
+
+```bash
+./build.sh
+```
+
+The first run recompiles the XBE into `generated/game/`, which can take 15 to 60 minutes. Later runs reuse that output and rebuild only the executable with Ninja. The executable is written to `out/build/pes5`.
+
+Run the tests:
 
 ```bash
 ctest --test-dir out/build --output-on-failure
 ```
 
-## License
+Build the packages:
 
-GPL-3.0-or-later. See [LICENSE](LICENSE). The SDK in `sdk/` is part of this
-project; this repository contains no game code or assets.
+```bash
+./packaging/build-packages.sh
+```
+
+This writes `dist/PES5-1.0.0-x86_64.AppImage` and `dist/pes5_1.0.0_amd64.deb`. The packages contain the executable, private libraries, desktop entry and documentation, but never the game ISO, `default.xbe` or `generated/`. The launcher checks `--iso`, `PES5_ISO`, the previous choice, beside the AppImage, `~/Downloads`, `~/Documents`, `~/Desktop` and removable media, then opens a file picker. See [`packaging/README.md`](packaging/README.md) for details.
+
+For source builds, `settings.toml`, `hdd/`, `logs/` and `shadercache/` are written beside the executable (`out/build/`). Packaged builds run from `~/.local/share/pes5/` (or `$XDG_DATA_HOME/pes5/`) so the read-only AppImage mount and `/usr/lib/pes5` never block saves; the chosen ISO path is stored in `~/.config/pes5/iso`.
+
+## Layout
+
+| path | |
+| --- | --- |
+| `src/` | Game host code: Vulkan renderer, camera, input hooks, settings panel, controls and shared options |
+| `linux/` | Linux host adapters: window services, desktop touch no-ops and the no-op cheat hook |
+| `sdk/` | XboxXBE-Recomp runtime and XDK implementation, with the Linux runtime |
+| `config/game.toml` | Recompiler input for `default.xbe` (title ID `0x4B4E0030`) |
+| `packaging/` | AppImage and `.deb` build script, launcher, desktop entry, icon and packaging notes |
+| `tools/host/` | The recompiler as a PC tool, built by `build.sh` |
+| `tests/` | Automated controls and settings round-trip tests |
+
+## Credits
+
+- [TGP482](https://github.com/TGP482) for [XboxXBE-Recomp](https://github.com/TGP482/XboxXBE-Recomp), the recompiler and runtime SDK this port is built on.
+- [datfooldive](https://github.com/datfooldive) for [PES5-Android](https://github.com/datfooldive/PES5-Android), the Android base of this port, and its related Android host and Vulkan renderer work in [Black-Android](https://github.com/datfooldive/Black-Android), [DW5-Android](https://github.com/datfooldive/DW5-Android) and [The-Warriors-Android](https://github.com/datfooldive/The-Warriors-Android).
+- [SDL](https://github.com/libsdl-org/SDL), [glslang](https://github.com/KhronosGroup/glslang), [toml++](https://github.com/marzer/tomlplusplus), [Dear ImGui](https://github.com/ocornut/imgui) and [VulkanMemoryAllocator](https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator).
+
+## Legal
+
+Pro Evolution Soccer 5 is © 2005 Konami. This is a fan project and is not affiliated with or endorsed by Konami or the game's rights holders. All trademarks belong to their respective owners.
