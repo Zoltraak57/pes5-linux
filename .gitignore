@@ -1,0 +1,25 @@
+# game files: never committed
+/assets
+/generated
+/ISO
+iso/
+*.iso
+*.xbe
+
+# dependencies CMake fetches
+third_party/
+
+# build, packages and runtime files
+out/
+.build/
+build/
+/dist/
+*.log
+settings.toml
+/hdd/
+/logs/
+
+# editors
+.idea/
+.vscode/
+*.iml

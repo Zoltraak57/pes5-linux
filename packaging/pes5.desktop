@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Pro Evolution Soccer 5
+GenericName=Football game
+Comment=Original Xbox release of PES5 running natively on Linux
+Exec=pes5 %f
+Icon=pes5
+Terminal=false
+Categories=Game;SportsGame;
+Keywords=pes5;pes;football;soccer;konami;
+MimeType=application/x-cd-image;
+StartupNotify=true
