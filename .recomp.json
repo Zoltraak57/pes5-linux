@@ -1,0 +1,28 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Pro Evolution Soccer 5",
+  "system": "Xbox",
+  "type": "recomp",
+  "original": {
+    "region": "Europe"
+  },
+  "project": "PES5 - Xbox Recomp",
+  "status": "playable",
+  "targets": [
+    "Linux"
+  ],
+  "toolchain": "Xboxxberecomp",
+  "approach": "Static recompilation, Vulkan renderer, SDL3",
+  "maintainers": [
+    {
+      "name": "Zoltraak57",
+      "link": "https://github.com/Zoltraak57"
+    }
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/Zoltraak57/pes5-linux"
+    }
+  ]
+}
